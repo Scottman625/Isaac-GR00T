@@ -1,0 +1,12 @@
+[package]
+title = "Isaac Sim Collector"
+version = "1.0.0"
+description = "Data collection script for Isaac Sim"
+author = "User"
+
+[dependencies]
+
+[python]
+entry_point = "isaac_sim_collector_extension.extension:IsaacSimCollectorExtension"
+path = "."
+

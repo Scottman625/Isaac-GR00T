@@ -1,0 +1,8 @@
+{
+  "name": "biped_sim_robot",
+  "language": "en",
+  "license": "proprietary",
+  "source": "pybullet_simulation",
+  "num_episodes": 1,
+  "total_frames": 10
+}

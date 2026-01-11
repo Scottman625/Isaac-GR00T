@@ -479,10 +479,12 @@ class Gr00tN1d6Processor(BaseProcessor):
         transformers_loading_kwargs = kwargs.pop(
             "transformers_loading_kwargs", {"trust_remote_code": True}
         )
-        pretrained_model_name_or_path = Path(pretrained_model_name_or_path)
-        config_file = pretrained_model_name_or_path / "processor_config.json"
-        statistics_file = pretrained_model_name_or_path / "statistics.json"
-        embodiment_id_file = pretrained_model_name_or_path / "embodiment_id.json"
+        # Normalize path for HuggingFace Hub (use forward slashes for repo IDs)
+        pretrained_model_name_or_path = str(pretrained_model_name_or_path).replace("\\", "/")
+        pretrained_model_name_or_path_obj = Path(pretrained_model_name_or_path)
+        config_file = pretrained_model_name_or_path_obj / "processor_config.json"
+        statistics_file = pretrained_model_name_or_path_obj / "statistics.json"
+        embodiment_id_file = pretrained_model_name_or_path_obj / "embodiment_id.json"
         is_local = os.path.isdir(pretrained_model_name_or_path)
         if not is_local:
             config_file = Path(cached_file(pretrained_model_name_or_path, "processor_config.json"))

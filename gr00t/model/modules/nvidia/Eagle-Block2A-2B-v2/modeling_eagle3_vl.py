@@ -109,10 +109,14 @@ class Eagle3_VLForConditionalGeneration(Eagle3_VLPreTrainedModel, GenerationMixi
             elif config.text_config.architectures[0] == 'Phi3ForCausalLM':
                 self.language_model = Phi3ForCausalLM(config.text_config)
             elif config.text_config.architectures[0] == 'Qwen2ForCausalLM':
-                assert config.text_config._attn_implementation == 'flash_attention_2', f"Qwen2 must use flash_attention_2 but got {config.text_config._attn_implementation}"
+                if config.text_config._attn_implementation != 'flash_attention_2':
+                    import warnings
+                    warnings.warn(f"Qwen2 is optimized for flash_attention_2 but using {config.text_config._attn_implementation}. Performance may be reduced.")
                 self.language_model = Qwen2ForCausalLM(config.text_config)
             elif config.text_config.architectures[0] == 'Qwen3ForCausalLM':
-                assert config.text_config._attn_implementation == 'flash_attention_2', f"Qwen3 must use flash_attention_2 but got {config.text_config._attn_implementation}"
+                if config.text_config._attn_implementation != 'flash_attention_2':
+                    import warnings
+                    warnings.warn(f"Qwen3 is optimized for flash_attention_2 but using {config.text_config._attn_implementation}. Performance may be reduced.")
                 self.language_model = Qwen3ForCausalLM(config.text_config)
             else:
                 raise NotImplementedError(f'{config.text_config.architectures[0]} is not implemented.')
