@@ -32,18 +32,38 @@ class EagleBackbone(torch.nn.Module):
 
         # Add attention kwargs
         extra_kwargs = {}
+        
+        # Check if flash_attention is actually available
+        use_flash_attention_enabled = use_flash_attention
         if use_flash_attention:
+            try:
+                import flash_attn  # noqa: F401
+            except ImportError:
+                # Flash attention not available, fall back to eager
+                use_flash_attention_enabled = False
+        
+        if use_flash_attention_enabled:
             extra_kwargs["attn_implementation"] = "flash_attention_2"
         if load_bf16:
             extra_kwargs["torch_dtype"] = torch.bfloat16
 
         if model_name == "nvidia/Eagle-Block2A-2B-v2":
-            assert use_flash_attention, (
-                "nvidia/Eagle-Block2A-2B-v2 requires flash attention by default"
-            )
-            assert load_bf16, "nvidia/Eagle-Block2A-2B-v2 requires bfloat16 by default"
             eagle_path = os.path.join(os.path.dirname(__file__), "nvidia", "Eagle-Block2A-2B-v2")
+            
             config = AutoConfig.from_pretrained(eagle_path, trust_remote_code=True)
+            
+            if use_flash_attention and not use_flash_attention_enabled:
+                # Flash attention was requested but not available, override config to use eager
+                config._attn_implementation = "eager"
+                # Also update nested text_config which has its own assertion
+                if hasattr(config, 'text_config'):
+                    config.text_config._attn_implementation = "eager"
+            else:
+                assert use_flash_attention_enabled, (
+                    "nvidia/Eagle-Block2A-2B-v2 requires flash attention by default"
+                )
+                assert load_bf16, "nvidia/Eagle-Block2A-2B-v2 requires bfloat16 by default"
+            
             self.model = AutoModel.from_config(config, trust_remote_code=True)
         else:
             raise ValueError(f"Model {model_name} not supported")

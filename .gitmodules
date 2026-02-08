@@ -13,3 +13,7 @@
 [submodule "external_dependencies/GR00T-WholeBodyControl"]
     path = external_dependencies/GR00T-WholeBodyControl
     url = https://github.com/NVlabs/GR00T-WholeBodyControl.git
+
+[submodule "IsaacLab"]
+	path = IsaacLab
+	url = https://github.com/Scottman625/IsaacLab.git

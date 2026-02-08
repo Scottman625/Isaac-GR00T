@@ -166,3 +166,12 @@ offline_open_loop_eval_plots/
 # Generic model/data folders
 /models
 /data
+
+
+// ai commit tool
+node_modules/
+commit.cjs
+.env
+
+//biped_long_run_headless
+biped_long_run_headless/

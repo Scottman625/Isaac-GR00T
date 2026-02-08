@@ -74,18 +74,45 @@ class Gr00tPolicy(BasePolicy):
         """
         # Import this to register all models.
         import gr00t.model  # noqa: F401
+        import os
 
         super().__init__(strict=strict)
         model_dir = Path(model_path)
+        
+        # Normalize path for HuggingFace Hub (use forward slashes for repo IDs)
+        # Convert Path to string with forward slashes to handle both local paths and HF Hub repo IDs
+        model_path_str = str(model_dir).replace("\\", "/")
+
+        # Disable flash-attn on platforms that don't have it (e.g., Windows without CUDA)
+        # Set environment variable before loading to prevent transformer errors
+        try:
+            import flash_attn
+        except ImportError:
+            os.environ["FLASH_ATTENTION_SKIP_CUDA_CHECK"] = "true"
 
         # Load the pretrained model and move to target device with bfloat16 precision
-        model = AutoModel.from_pretrained(model_dir)
+        # Use eager attention as fallback when flash-attn is not available
+        model = AutoModel.from_pretrained(model_path_str, attn_implementation="eager")
         model.eval()  # Set model to evaluation mode
-        model.to(device=device, dtype=torch.bfloat16)
+        
+        # Handle device selection - fallback to CPU if CUDA is not available
+        if device == "cuda":
+            try:
+                model.to(device=device, dtype=torch.bfloat16)
+            except AssertionError as e:
+                if "CUDA" in str(e):
+                    print(f"Warning: CUDA not available ({e}), falling back to CPU")
+                    device = "cpu"
+                    model.to(device=device)
+                else:
+                    raise
+        else:
+            model.to(device=device)
+        
         self.model = model
 
         # Load the processor for input/output transformation
-        self.processor: BaseProcessor = AutoProcessor.from_pretrained(model_dir)
+        self.processor: BaseProcessor = AutoProcessor.from_pretrained(model_path_str)
         self.processor.eval()
 
         # Store embodiment-specific configurations
